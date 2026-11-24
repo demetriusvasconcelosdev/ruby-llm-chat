@@ -1,0 +1,7 @@
+source "https://rubygems.org"
+gem "sinatra", "~> 4.1"
+gem "puma"
+gem "rackup"
+gem "activerecord", "~> 8.0"
+gem "sqlite3"
+gem "ruby_llm", "~> 1.0"
