@@ -1,6 +1,7 @@
 require 'sinatra'
 require 'ruby_llm'
-require_relative 'models'
+require_relative 'lib/chat_models'
+require_relative 'lib/reply'
 RubyLLM.configure { |c| c.openai_api_key = ENV.fetch('OPENAI_API_KEY') }
 before { content_type :json }
 error(ActiveRecord::RecordNotFound) { status 404; {}.to_json }
@@ -13,10 +14,5 @@ post '/chats/:id/messages' do
   text = params[:text].to_s.strip
   halt 422 if text.empty?
   client = RubyLLM.chat(model: ENV.fetch('CHAT_MODEL', 'gpt-4o-mini'))
-  thread.messages.each { |m| client.add_message(role: m.role.to_sym, content: m.body) }
-  reply = client.ask(text).content
-  Chat.transaction do
-    thread.messages.create!(role: 'user', body: text)
-    thread.messages.create!(role: 'assistant', body: reply).to_json
-  end
+  Reply.new(client).call(thread, text).to_json
 end
