@@ -1,0 +1,202 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "1.0.0",
+    "title": "Conversas e histórico",
+    "description": "Crie uma conversa, consulte o histórico, envie uma mensagem em branco e exclua a conversa. A validação recusou o texto vazio antes de acessar o provedor de IA. Nenhuma geração paga foi solicitada."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4567",
+      "description": "Execução local"
+    }
+  ],
+  "paths": {
+    "/chats": {
+      "post": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Abrir conversa",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "id": 1,
+                  "title": "Dúvidas"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "Dúvidas"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Listar conversas",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "title": "Dúvidas"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chats/{id}": {
+      "get": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Consultar mensagens",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                },
+                "example": []
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Use o identificador retornado na etapa anterior.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Excluir conversa",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Use o identificador retornado na etapa anterior.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/chats/{id}/messages": {
+      "post": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Enviar mensagem ao modelo",
+        "responses": {
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "200": {
+            "description": "Resposta do modelo"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Use o identificador retornado na etapa anterior.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "text": " "
+              }
+            }
+          }
+        },
+        "description": "O teste com texto vazio retorna 422. Texto válido aciona o provedor externo e pode gerar custos."
+      }
+    }
+  }
+}
